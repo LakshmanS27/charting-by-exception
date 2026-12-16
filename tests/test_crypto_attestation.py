@@ -16,7 +16,7 @@ SCRIPTS_DIR = PROJECT_ROOT / "skills" / "charting-by-exception" / "scripts"
 ASSETS_DIR = PROJECT_ROOT / "skills" / "charting-by-exception" / "assets"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-from attestation import attest_challenge, cbe_dir, verify_ledger  # noqa: E402
+from attestation import attest_challenge, cbe_dir, load_challenge, verify_ledger  # noqa: E402
 from pathway_engine import evaluate_tool_call  # noqa: E402
 
 
@@ -221,6 +221,20 @@ class TestCryptoAttestation(unittest.TestCase):
         ok, errs, _ = verify_ledger(self.tmp)
         self.assertFalse(ok)
         self.assertTrue(len(errs) >= 1)
+
+    def test_challenge_path_traversal_and_symlink_ledger_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            load_challenge(self.tmp, "../../etc/passwd")
+        with self.assertRaises(ValueError):
+            load_challenge(self.tmp, "ch_nothex")
+
+        outside = self.keys / "fake_ledger.jsonl"
+        outside.write_text("", encoding="utf-8")
+        ledger_link = cbe_dir(self.tmp) / "trace_ledger.jsonl"
+        ledger_link.symlink_to(outside)
+        ok, errs, _ = verify_ledger(self.tmp)
+        self.assertFalse(ok)
+        self.assertIn("symlink", errs[0])
 
 
 if __name__ == "__main__":

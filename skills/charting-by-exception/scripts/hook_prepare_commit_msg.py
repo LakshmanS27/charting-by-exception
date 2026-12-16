@@ -32,6 +32,7 @@ def main() -> int:
             ["git", "-C", str(repo_root), "write-tree"],
             capture_output=True,
             text=True,
+            timeout=5,
             check=False,
         )
         if proc.returncode != 0 or proc.stdout.strip() != data.get("tree_hash"):

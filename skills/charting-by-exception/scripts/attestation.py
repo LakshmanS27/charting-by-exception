@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import hmac
 import json
@@ -17,6 +18,7 @@ from typing import Any
 
 SIGNATURE_NAMESPACE = "cbe-rationale-v1"
 DEFAULT_CHALLENGE_TTL_SECONDS = 900
+_CHALLENGE_ID_RE = re.compile(r"^ch_[0-9a-f]{12}$")
 
 DEFAULT_REASON_CODES: dict[str, str] = {
     "EMERG_MITIGATION": "Active production incident or outage containment requiring immediate deviation",
@@ -365,8 +367,16 @@ def create_challenge(
     return challenge
 
 
+def _assert_not_symlink(path: Path) -> None:
+    if path.is_symlink():
+        raise ValueError(f"Refusing symlinked CBE governance path: {path}")
+
+
 def load_challenge(repo_root: Path, challenge_id: str) -> dict[str, Any]:
+    if not _CHALLENGE_ID_RE.fullmatch(challenge_id or ""):
+        raise ValueError(f"Invalid challenge_id format: {challenge_id!r}")
     path = cbe_dir(repo_root) / "challenges" / f"{challenge_id}.json"
+    _assert_not_symlink(path)
     if not path.is_file():
         raise FileNotFoundError(f"Challenge '{challenge_id}' not found at {path}")
     return json.loads(path.read_text(encoding="utf-8"))
@@ -379,45 +389,51 @@ def append_ledger_entry(
     signature: str,
     attestation_mode: str,
 ) -> dict[str, Any]:
-    """Append hash-chained entry to .cbe/trace_ledger.jsonl."""
+    """Append hash-chained entry to .cbe/trace_ledger.jsonl under advisory file lock."""
     ledger_path = cbe_dir(repo_root) / "trace_ledger.jsonl"
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
+    _assert_not_symlink(ledger_path)
 
-    seq = 1
-    prev_hash = "GENESIS"
-    if ledger_path.is_file():
-        lines = [ln for ln in ledger_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        if lines:
-            last = json.loads(lines[-1])
-            seq = int(last["seq"]) + 1
-            prev_hash = last["record_hash"]
+    with ledger_path.open("a+", encoding="utf-8") as fh:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        try:
+            fh.seek(0)
+            lines = [ln for ln in fh.read().splitlines() if ln.strip()]
+            seq = 1
+            prev_hash = "GENESIS"
+            if lines:
+                last = json.loads(lines[-1])
+                seq = int(last["seq"]) + 1
+                prev_hash = last["record_hash"]
 
-    body = {
-        "seq": seq,
-        "timestamp": iso_utc(),
-        "prev_hash": prev_hash,
-        "span_digest": span_digest,
-        "event_type": signed_payload["event_type"],
-        "trace_id": signed_payload["trace_id"],
-        "span_id": signed_payload["span_id"],
-        "action_fingerprint": signed_payload["action_fingerprint"],
-        "diverged_rules": signed_payload["diverged_rules"],
-        "rationale": {
-            "rejected_alternative": signed_payload["rejected_alternative"],
-            "reason_code": signed_payload["reason_code"],
-            "attested_approver": signed_payload["attested_approver"],
-        },
-        "attestation_mode": attestation_mode,
-        "signed_payload": signed_payload,
-        "signature": signature,
-    }
-    record_hash = sha256_prefixed(canonical_json(body))
-    entry = dict(body)
-    entry["record_hash"] = record_hash
+            body = {
+                "seq": seq,
+                "timestamp": iso_utc(),
+                "prev_hash": prev_hash,
+                "span_digest": span_digest,
+                "event_type": signed_payload["event_type"],
+                "trace_id": signed_payload["trace_id"],
+                "span_id": signed_payload["span_id"],
+                "action_fingerprint": signed_payload["action_fingerprint"],
+                "diverged_rules": signed_payload["diverged_rules"],
+                "rationale": {
+                    "rejected_alternative": signed_payload["rejected_alternative"],
+                    "reason_code": signed_payload["reason_code"],
+                    "attested_approver": signed_payload["attested_approver"],
+                },
+                "attestation_mode": attestation_mode,
+                "signed_payload": signed_payload,
+                "signature": signature,
+            }
+            record_hash = sha256_prefixed(canonical_json(body))
+            entry = dict(body)
+            entry["record_hash"] = record_hash
 
-    with ledger_path.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(entry, separators=(",", ":"), ensure_ascii=False) + "\n")
-    return entry
+            fh.write(json.dumps(entry, separators=(",", ":"), ensure_ascii=False) + "\n")
+            fh.flush()
+            return entry
+        finally:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
 
 def attest_challenge(
@@ -546,6 +562,8 @@ def verify_and_consume_attestation(
 
     if token_path is None:
         return False, "no matching attestation token"
+    if token_path.is_symlink():
+        return False, f"refusing symlinked attestation token: {token_path}"
 
     try:
         token = json.loads(token_path.read_text(encoding="utf-8"))
@@ -609,6 +627,8 @@ def verify_ledger(
 ) -> tuple[bool, list[str], int]:
     """Verify hash-chain integrity and cryptographic signatures across .cbe/trace_ledger.jsonl."""
     ledger_path = cbe_dir(repo_root) / "trace_ledger.jsonl"
+    if ledger_path.is_symlink():
+        return False, ["trace_ledger.jsonl must not be a symlink"], 0
     if not ledger_path.is_file():
         return True, [], 0
 

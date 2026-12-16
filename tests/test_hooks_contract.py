@@ -230,6 +230,22 @@ class TestHooksContract(unittest.TestCase):
         )
         self.assertEqual(verify_proc.returncode, 0, verify_proc.stderr)
 
+    def test_git_mv_into_governance_file_blocked(self) -> None:
+        subprocess.run(
+            ["git", "-C", str(self.repo), "mv", "-f", "src/app.py", "pathway.yaml"],
+            check=True,
+        )
+        env_headless = dict(os.environ, CBE_NONINTERACTIVE="1")
+        blocked = subprocess.run(
+            ["git", "-C", str(self.repo), "commit", "-m", "sneaky rename into pathway.yaml"],
+            env=env_headless,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(blocked.returncode, 0)
+        self.assertIn("governance-file-tampering", blocked.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

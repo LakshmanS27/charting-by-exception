@@ -437,6 +437,8 @@ def _highest_enforcement(rules: list[dict[str, Any]]) -> str:
 
 
 def _compute_debounce_key(trace_id: str, rules: list[dict[str, Any]]) -> str | None:
+    if not trace_id or trace_id == "default":
+        return None
     if not rules or not all(bool(r.get("debounce", False)) for r in rules):
         return None
     rule_ids = ",".join(sorted(r["rule_id"] for r in rules))
@@ -679,6 +681,7 @@ def collect_staged_git_diff(repo_root: Path) -> dict[str, Any]:
         ["git", "-C", str(repo_root), "rev-parse", "--abbrev-ref", "HEAD"],
         capture_output=True,
         text=True,
+        timeout=5,
         check=False,
     )
     branch = branch_proc.stdout.strip() or "HEAD"
@@ -687,6 +690,7 @@ def collect_staged_git_diff(repo_root: Path) -> dict[str, Any]:
         ["git", "-C", str(repo_root), "write-tree"],
         capture_output=True,
         text=True,
+        timeout=5,
         check=False,
     )
     if tree_proc.returncode != 0:
@@ -694,9 +698,10 @@ def collect_staged_git_diff(repo_root: Path) -> dict[str, Any]:
     tree_hash = tree_proc.stdout.strip()
 
     numstat_proc = subprocess.run(
-        ["git", "-C", str(repo_root), "diff", "--cached", "--numstat"],
+        ["git", "-C", str(repo_root), "diff", "--cached", "--no-renames", "--numstat"],
         capture_output=True,
         text=True,
+        timeout=5,
         check=False,
     )
     files: list[str] = []
@@ -711,10 +716,11 @@ def collect_staged_git_diff(repo_root: Path) -> dict[str, Any]:
         files.append(parts[2].replace("\\", "/"))
 
     diff_proc = subprocess.run(
-        ["git", "-C", str(repo_root), "diff", "--cached", "-U0"],
+        ["git", "-C", str(repo_root), "diff", "--cached", "--no-renames", "-U0"],
         capture_output=True,
         text=True,
         errors="replace",
+        timeout=5,
         check=False,
     )
     added_by_file: dict[str, list[str]] = {}

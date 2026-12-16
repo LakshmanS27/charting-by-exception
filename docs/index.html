@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Charting by Exception — Zero-Overhead Governance &amp; Counterfactual Rationale</title>
+  <meta name="description" content="Modeled on ICU nursing charting-by-exception: nominal agent turns and git commits run silently in sub-millisecond time; divergences capture cryptographically attested 3-field counterfactual rationales." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Charting by Exception</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#simulator">Live Simulator</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#security">Anti-Fabrication</a>
+        <a href="#quickstart">Quickstart</a>
+        <a class="btn btn-ghost" href="https://github.com/LakshmanS27/charting-by-exception" target="_blank" rel="noopener">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" style="border-top: none;">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">ICU Clinical Compliance Pattern · Agent &amp; Git Hooks</div>
+          <h1><span class="gradient-text">Silent on nominal paths.</span><br />Cryptographic proof on divergence.</h1>
+          <p class="hero-sub">
+            Modeled on ICU nursing charting-by-exception, CBE compares agent tool sequences and staged git diffs against <code>pathway.yaml</code>. Compliant turns and exploratory debugging execute with zero overhead; the moment a turn diverges, CBE captures a human-signed 3-field counterfactual rationale bound to the execution trace span.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#quickstart">Install in 30 Seconds</a>
+            <a class="btn btn-ghost" href="#simulator">Try Interactive Simulator</a>
+          </div>
+          <div class="stats-strip">
+            <div class="stat">
+              <div class="stat-value">0.16 ms</div>
+              <div class="stat-label">Nominal p50 overhead</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">Ed25519</div>
+              <div class="stat-label">OpenSSH SSHSIG binding</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">0 deps</div>
+              <div class="stat-label">Pure Python stdlib runtime</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="terminal" aria-label="Sample CBE execution trace">
+          <div class="terminal-bar">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span>cbe-runtime · pre-tool &amp; pre-commit</span>
+          </div>
+          <div class="terminal-body">
+<span class="t-muted">$ # 1. Exploratory debugging stays completely silent</span>
+<span class="t-cyan">PreToolUse</span> read_file("src/billing.py")  <span class="t-ok">-> {"decision": "allow"} (0.1ms)</span>
+<span class="t-cyan">PreToolUse</span> run_command("pytest -q")    <span class="t-ok">-> {"decision": "allow"} (0.2ms)</span>
+
+<span class="t-muted">$ # 2. Code edited, then deploy attempted without re-testing</span>
+<span class="t-cyan">PostToolUse</span> edit_file("src/billing.py") <span class="t-muted">-> test_fresh invalidated</span>
+<span class="t-cyan">PreToolUse</span> run_command("kubectl apply -f prod.yaml")
+<span class="t-warn">[CBE Divergence Detected] Challenge ch_7f9a21bc</span>
+<span class="t-err">  Rule: deploy-requires-fresh-tests (strict)</span>
+<span class="t-muted">  1. rejected_alternative  2. reason_code  3. attested_approver</span>
+
+<span class="t-muted">$ # 3. Human signs with SSH private key; agent retries exact command</span>
+<span class="t-cyan">cbe attest</span> --challenge ch_7f9a21bc --reason EMERG_MITIGATION --approver alice@acme.org
+<span class="t-ok">-> sha256:94b2... bound to trace_ledger.jsonl #1 -> ALLOW</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="simulator">
+      <div class="container">
+        <div class="section-head">
+          <h2>Interactive Pathway &amp; Counterfactual Simulator</h2>
+          <p>Switch between nominal debugging, compliant sequencing, an out-of-sequence production deploy, and an autonomous agent tamper attempt.</p>
+        </div>
+
+        <div class="sim-shell">
+          <div class="sim-tabs" role="tablist">
+            <button class="sim-tab" data-scenario="exploratory">1. Exploratory Debugging</button>
+            <button class="sim-tab" data-scenario="migration">2. Nominal Migration</button>
+            <button class="sim-tab active" data-scenario="deploy_divergence">3. Out-of-Sequence Deploy</button>
+            <button class="sim-tab" data-scenario="tamper">4. Agent Tamper Attempt</button>
+          </div>
+
+          <div class="sim-grid">
+            <div class="sim-pane">
+              <div class="pane-label">Execution Trace Span &amp; Hook Output</div>
+              <pre id="sim-trace-box" class="code-box"></pre>
+              <div style="margin-top: 1rem;">
+                <span id="sim-badge" class="badge"></span>
+              </div>
+              <p id="sim-summary" style="color: var(--text-muted); font-size: 0.9rem; margin: 0.75rem 0 0;"></p>
+              <pre id="sim-hook-out" class="code-box"></pre>
+            </div>
+
+            <div class="sim-pane">
+              <div class="pane-label">3-Field Counterfactual Attestation</div>
+              <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
+                Boilerplate excuses (<code>"urgent"</code>, <code>"n/a"</code>) are rejected statically. Valid rationales are hashed into a canonical <code>cbe.v1</code> span digest and signed with the approver's SSH key.
+              </p>
+
+              <div id="sim-attest-wrap" class="attest-form">
+                <div class="field">
+                  <label for="f-rejected">1/3 rejected_alternative (&gt;=20 chars, &gt;=4 words)</label>
+                  <input id="f-rejected" type="text" value="Rejected waiting 30m for full staging canary because EU checkout pod is crash-looping." />
+                </div>
+                <div class="field">
+                  <label for="f-reason">2/3 reason_code</label>
+                  <select id="f-reason">
+                    <option value="EMERG_MITIGATION">EMERG_MITIGATION</option>
+                    <option value="SECURITY_PATCH">SECURITY_PATCH</option>
+                    <option value="DATA_INTEGRITY_GUARD">DATA_INTEGRITY_GUARD</option>
+                    <option value="LATENCY_SLO_BREACH">LATENCY_SLO_BREACH</option>
+                    <option value="SCHEMA_BACKFILL">SCHEMA_BACKFILL</option>
+                    <option value="DEPENDENCY_CONFLICT">DEPENDENCY_CONFLICT</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-approver">3/3 attested_approver (registered in .cbe/allowed_signers)</label>
+                  <input id="f-approver" type="text" value="alice@acme.org" />
+                </div>
+                <div>
+                  <button id="sim-sign-btn" class="btn btn-primary" type="button">Sign with Ed25519 &amp; Bind to Span</button>
+                </div>
+                <div id="sim-form-msg" class="form-msg"></div>
+              </div>
+
+              <pre id="sim-ledger-out" class="code-box" style="display: none;"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <h2>Four Guard Layers, Zero Exploratory Noise</h2>
+          <p><code>pathway.yaml</code> separates observational debugging from governed mutations so engineers never get nagged while investigating bugs.</p>
+        </div>
+
+        <div class="cards-2">
+          <div class="card">
+            <div class="card-tag">LAYER 01 · PATH GUARDS</div>
+            <h3>Prerequisite Span Conditions</h3>
+            <p>Require prior reads (e.g. inspect <code>db/schema.sql</code> before editing <code>db/migrations/**</code>) or fresh passing tests before touching <code>infra/prod/**</code>. Debounced per span after attestation.</p>
+          </div>
+          <div class="card">
+            <div class="card-tag">LAYER 02 · SEQUENCE GUARDS</div>
+            <h3>Test-Freshness Invalidation</h3>
+            <p><code>PostToolUse</code> tracks edits and test runs chronologically. Any mutation after a passing test invalidates <code>test_fresh</code>, catching unverified <code>kubectl apply</code> or <code>terraform apply</code> calls.</p>
+          </div>
+          <div class="card">
+            <div class="card-tag">LAYER 03 · FORBIDDEN PATTERNS</div>
+            <h3>Commands &amp; Staged Diffs</h3>
+            <p>Flags <code>--no-verify</code>, <code>chmod 777</code>, or <code>verify=False</code> across shell commands, proposed edits, and staged Git additions—while respecting <code>exclude_paths</code> for test fixtures.</p>
+          </div>
+          <div class="card">
+            <div class="card-tag">LAYER 04 · DIFF THRESHOLDS</div>
+            <h3>Branch-Scoped Blast Radius</h3>
+            <p>Enforces <code>hotfix/*</code> file/line limits (<code>&lt;=5 files</code>, <code>&lt;=200 lines</code>) and test co-change rules in <code>git pre-commit</code>, attaching signed <code>CBE-Span-Digest</code> commit trailers on divergence.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built Against Agent Self-Attestation</h2>
+          <p>Why autonomous agents cannot fabricate plausible rationales or disable rules to wave themselves through.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Threat Vector</th>
+                <th>Naive Guardrail Failure</th>
+                <th>Charting-by-Exception Defense</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Agent invents an approver string</td>
+                <td>Accepts <code>approver: "alice"</code> as plain text</td>
+                <td>Verifies detached OpenSSH <code>ssh-keygen -Y</code> signature against <code>.cbe/allowed_signers</code></td>
+              </tr>
+              <tr>
+                <td>Boilerplate filler excuse</td>
+                <td>Accepts <code>"urgent"</code> or <code>"n/a"</code></td>
+                <td>Static validator requires <code>&gt;=20</code> chars, <code>&gt;=4</code> words, <code>&gt;=3</code> unique tokens, and registered <code>reason_code</code></td>
+              </tr>
+              <tr>
+                <td>Bait-and-switch tool arguments</td>
+                <td>Approves role/command class broadly</td>
+                <td>Binds token to exact SHA-256 <code>action_fingerprint</code> or staged <code>git write-tree</code> hash with 15m TTL &amp; nonce</td>
+              </tr>
+              <tr>
+                <td>Agent edits <code>pathway.yaml</code> or <code>.cbe/spans/</code></td>
+                <td>Agent deletes rule before retrying</td>
+                <td>Immutable <code>governance-file-tampering</code> invariant blocks inline edits (including repo symlinks)</td>
+              </tr>
+              <tr>
+                <td>Headless agent runs <code>git commit</code></td>
+                <td>Prompts stdin or falls open</td>
+                <td>Non-interactive commits fail closed; human terminal commits prompt inline on <code>/dev/tty</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <h2>Quickstart</h2>
+          <p>Zero third-party Python packages required. Works in Linux, macOS, and WSL with Python 3.10+ and OpenSSH.</p>
+        </div>
+
+        <div class="cards-3">
+          <div class="card">
+            <div class="card-tag">STEP 1 · CLONE &amp; INIT</div>
+            <h3>Bootstrap a Repository</h3>
+            <div class="copy-wrap">
+              <button class="copy-btn" data-target="cmd-init">Copy</button>
+              <pre id="cmd-init" class="code-box">git clone https://github.com/LakshmanS27/charting-by-exception.git
+python3 charting-by-exception/skills/charting-by-exception/scripts/cbe.py init \
+  --repo /path/to/repo \
+  --approver "you@example.com" \
+  --pubkey ~/.ssh/id_ed25519.pub</pre>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-tag">STEP 2 · ATTEST</div>
+            <h3>Sign a Divergence</h3>
+            <div class="copy-wrap">
+              <button class="copy-btn" data-target="cmd-attest">Copy</button>
+              <pre id="cmd-attest" class="code-box">python3 .../scripts/cbe.py attest \
+  --repo /path/to/repo \
+  --challenge ch_7f9a21bc \
+  --rejected "Rejected 30m canary during SEV-1" \
+  --reason EMERG_MITIGATION \
+  --approver "you@example.com" \
+  --key ~/.ssh/id_ed25519</pre>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-tag">STEP 3 · AUDIT</div>
+            <h3>Verify Trace Ledger</h3>
+            <div class="copy-wrap">
+              <button class="copy-btn" data-target="cmd-verify">Copy</button>
+              <pre id="cmd-verify" class="code-box">python3 .../scripts/cbe.py verify-ledger --repo /path/to/repo
+python3 .../scripts/cbe.py benchmark --repo /path/to/repo</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Charting by Exception (CBE) · Agent Skill + Local Governance Hooks</span>
+      <span>
+        <a href="https://github.com/LakshmanS27/charting-by-exception" target="_blank" rel="noopener">Repository</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/LakshmanS27/charting-by-exception/blob/main/skills/charting-by-exception/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/LakshmanS27/charting-by-exception/actions" target="_blank" rel="noopener">CI Status</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

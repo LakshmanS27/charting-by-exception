@@ -1,0 +1,4 @@
+# OpenSSH allowed_signers for Charting-by-Exception human attestation.
+# Format: <principal_identity> <ssh-key-type> <base64-public-key>
+# Example:
+# alice@example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExamplePublicKeyDataHere

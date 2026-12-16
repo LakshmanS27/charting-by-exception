@@ -1,0 +1,30 @@
+{
+  "charting-by-exception-pre-tool": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"{{SCRIPTS_DIR}}/hook_pre_tool.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "charting-by-exception-post-tool": {
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"{{SCRIPTS_DIR}}/hook_post_tool.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

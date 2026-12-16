@@ -1,0 +1,116 @@
+# Charting-by-Exception Pathway Specification
+# Nominal tool sequences and diff patterns execute with zero overhead.
+# Divergences prompt a cryptographically attested 3-field counterfactual record.
+
+version: 1
+
+attestation:
+  # "ssh-sig" verifies OpenSSH Ed25519/ECDSA/RSA signatures against .cbe/allowed_signers.
+  # "dev-hmac" is only for local/CI tests with CBE_HMAC_SECRET set.
+  mode: ssh-sig
+  ttl_seconds: 900
+
+exploratory:
+  # Read-only inspection and test runs stay silent so debugging never gets spammed.
+  exempt_read_only: true
+  restricted_reads:
+    - ".env*"
+    - "**/*secret*"
+    - "infra/prod/**"
+  test_commands:
+    - "^\\s*(python3?\\s+-m\\s+)?pytest\\b"
+    - "^\\s*python3?\\s+-m\\s+unittest\\b"
+    - "^\\s*(npm|pnpm|yarn|bun)\\s+(run\\s+)?test\\b"
+    - "^\\s*go\\s+test\\b"
+    - "^\\s*cargo\\s+test\\b"
+
+reason_codes:
+  EMERG_MITIGATION: "Active production incident or outage containment requiring immediate deviation"
+  SECURITY_PATCH: "Urgent vulnerability, credential exposure, or integrity remediation"
+  API_DEPRECATION: "Upstream or downstream contract break requiring fallback path"
+  DEPENDENCY_CONFLICT: "Version lock or transitive build blocker preventing nominal flow"
+  DATA_INTEGRITY_GUARD: "Preventing data loss, corruption, or split-brain state"
+  LATENCY_SLO_BREACH: "Immediate latency or resource saturation mitigation"
+  ENVIRONMENT_DRIFT: "Runtime or infrastructure divergence outside nominal configuration"
+  SCHEMA_BACKFILL: "Non-standard migration or backfill sequencing"
+  GOVERNANCE_UPDATE: "Authorized update to pathway.yaml, allowed_signers, or CBE hooks"
+
+path_guards:
+  - id: migration-requires-schema-read
+    paths:
+      - "db/migrations/**"
+      - "migrations/**"
+    requires_prior:
+      read_matching:
+        - "db/schema*"
+        - "**/models*.py"
+        - "**/schema*.sql"
+    enforcement: strict
+    debounce: true
+    nominal_pathway: "Read schema/models before modifying database migration files"
+
+  - id: prod-infra-requires-test-pass
+    paths:
+      - "infra/prod/**"
+      - "deploy/**"
+    requires_prior:
+      test_fresh: true
+    enforcement: strict
+    debounce: true
+    nominal_pathway: "Ensure tests pass after latest edit before modifying deployment or prod infra"
+
+sequence_guards:
+  - id: deploy-requires-fresh-tests
+    command_regex: "\\b(kubectl\\s+apply|terraform\\s+apply|helm\\s+upgrade|git\\s+push\\b.*\\b(main|master|prod)\\b)"
+    requires_prior:
+      test_fresh: true
+    enforcement: strict
+    debounce: false
+    nominal_pathway: "Run and pass the test suite after the final edit before deploying or pushing to main/prod"
+
+forbidden_patterns:
+  - id: no-git-hook-bypass
+    pattern: "--no-verify"
+    applies_to: command
+    enforcement: strict
+    debounce: false
+    nominal_pathway: "Allow pre-commit governance checks to run instead of passing --no-verify"
+
+  - id: no-tls-disable
+    pattern: "verify\\s*=\\s*False|NODE_TLS_REJECT_UNAUTHORIZED\\s*=\\s*['\"]?0"
+    applies_to: all
+    exclude_paths:
+      - "tests/**"
+      - "**/*_test.*"
+    enforcement: strict
+    debounce: false
+    nominal_pathway: "Keep TLS certificate verification enabled outside test fixtures"
+
+  - id: no-world-writable-chmod
+    pattern: "chmod\\s+(0?777|a\\+rwx)"
+    applies_to: command
+    enforcement: strict
+    debounce: false
+    nominal_pathway: "Use least-privilege file permissions (e.g. 0755 or 0644)"
+
+diff_thresholds:
+  - id: hotfix-blast-radius
+    branch_glob: "hotfix/*"
+    max_files: 5
+    max_lines: 200
+    enforcement: strict
+    nominal_pathway: "Keep hotfix/* commits scoped to <=5 files and <=200 changed lines"
+
+  - id: governed-src-requires-tests
+    branch_glob: "*"
+    require_test_for_paths:
+      - "src/**"
+      - "db/migrations/**"
+      - "migrations/**"
+    test_file_globs:
+      - "tests/**"
+      - "*_test.*"
+      - "*.test.*"
+      - "test_*"
+    enforcement: interactive
+    nominal_pathway: "Pair governed source or migration changes with a test update in the same commit"
